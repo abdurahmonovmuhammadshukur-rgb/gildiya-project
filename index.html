@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kunlik Ishlar Gildiyasi — Platforma</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --gold: #f59e0b;
+      --gold-hover: #d97706;
+      --primary: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--gold); }
+    .logo span { font-size: 0.75rem; background: rgba(245, 158, 11, 0.15); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
+    
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--gold); color: #000; }
+    .nav-btn.admin-tab { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .nav-btn.admin-tab.active { background: var(--red); color: #fff; }
+
+    .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .badge-owner { background: var(--gold); color: #000; }
+    .badge-admin { background: var(--red); color: #fff; }
+    .badge-user { background: var(--primary); color: #fff; }
+    .badge-guild { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* Main Container */
+    main { max-width: 1200px; width: 100%; margin: 20px auto; padding: 0 16px; flex: 1; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .flex { display: flex; gap: 10px; align-items: center; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Avatars */
+    .avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .avatar-lg { width: 96px; height: 96px; border-width: 3px; }
+
+    /* Chat Layout */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      height: 72vh;
+      min-height: 480px;
+    }
+    @media (max-width: 768px) {
+      .chat-layout { grid-template-columns: 1fr; height: auto; }
+      .chat-messages { height: 350px; }
+    }
+    .chat-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .chat-room-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-room-btn:hover { background: var(--surface-2); }
+    .chat-room-btn.active { background: rgba(245, 158, 11, 0.15); border-color: var(--gold); color: var(--gold); }
+    .chat-group-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; margin: 12px 0 6px 6px; font-weight: 700; }
+
+    .chat-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+    .msg.mine {
+      align-self: flex-end;
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+    .msg-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+    .chat-input-box {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    /* Auth Overlay */
+    #authScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #authScreen.active { display: flex; }
+    .auth-box { max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+
+    /* Filters */
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .price-tag { font-size: 1.1rem; font-weight: 800; color: var(--green); }
+    
+    /* Table for Admin */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- Kirish / Ro'yxatdan o'tish oynasi -->
+<div id="authScreen">
+  <div class="auth-box">
+    <h2 style="color: var(--gold); margin-bottom: 6px;">⚔️ Kunlik Ishlar Gildiyasi</h2>
+    <p class="muted" style="margin-bottom: 16px;">Tizimga kiring yoki yangi hisob yarating</p>
+    
+    <div id="loginForm">
+      <label>Login (Foydalanuvchi nomi)</label>
+      <input type="text" id="loginUsername" placeholder="Masalan: ali_usta" />
+      <label>Parol</label>
+      <input type="password" id="loginPassword" placeholder="Parol" />
+      <button class="btn btn-gold" style="width: 100%; margin-top: 14px; justify-content: center;" onclick="login()">Kirish</button>
+      <p class="muted" style="text-align: center; margin-top: 12px;">
+        Hisobingiz yo'qmi? <a href="#" style="color: var(--gold);" onclick="toggleAuthMode(true)">Ro'yxatdan o'tish</a>
+      </p>
+    </div>
+
+    <div id="registerForm" style="display: none;">
+      <label>To'liq ismingiz</label>
+      <input type="text" id="regName" placeholder="Masalan: Sardor Karimov" />
+      <label>Login (takrorlanmas nom)</label>
+      <input type="text" id="regUsername" placeholder="sardor_99" />
+      <label>Parol</label>
+      <input type="password" id="regPassword" placeholder="Kamida 4 belgi" />
+      <label>Gildiya yo'nalishi</label>
+      <select id="regGuild">
+        <option value="Qurilish va Ta'mirlash">🧱 Qurilish va Ta'mirlash Gildiyasi</option>
+        <option value="Yuk tashish va Kuryer">🚚 Yuk tashish va Kuryer Gildiyasi</option>
+        <option value="IT va Dizayn">💻 IT va Dizayn Gildiyasi</option>
+        <option value="Uy yumushlari va Tozalash">🧹 Uy yumushlari Gildiyasi</option>
+      </select>
+      <div class="flex" style="margin-top: 6px;">
+        <div style="flex:1">
+          <label>Shahar / Viloyat</label>
+          <select id="regCity" onchange="updateDistrictSelect('regCity', 'regDistrict')"></select>
+        </div>
+        <div style="flex:1">
+          <label>Tuman</label>
+          <select id="regDistrict"></select>
+        </div>
+      </div>
+      <label>Bog'lanish (Telefon / Telegram)</label>
+      <input type="text" id="regContact" placeholder="+998 90 123 45 67 | @username" />
+      <button class="btn btn-green" style="width: 100%; margin-top: 14px; justify-content: center;" onclick="register()">Ro'yxatdan o'tish</button>
+      <p class="muted" style="text-align: center; margin-top: 12px;">
+        Hisobingiz bormi? <a href="#" style="color: var(--gold);" onclick="toggleAuthMode(false)">Kirish</a>
+      </p>
+    </div>
+
+    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+      <p class="muted" style="font-size: 0.78rem; margin-bottom: 8px;">⚡ Demo sinov uchun tezkor kirish:</p>
+      <div class="flex" style="flex-wrap: wrap;">
+        <button class="btn btn-outline btn-sm" onclick="quickLogin('egasi')">👑 Sayt Egasi</button>
+        <button class="btn btn-outline btn-sm" onclick="quickLogin('admin_bek')">🛡️ Admin</button>
+        <button class="btn btn-outline btn-sm" onclick="quickLogin('ali_usta')">👷 Ishchi (Ali)</button>
+        <button class="btn btn-outline btn-sm" onclick="quickLogin('dilnoza_it')">💼 Ish beruvchi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Asosiy Header -->
+<header>
+  <div class="logo">
+    ⚔️ GILDIYA <span>Kunlik Ishlar</span>
+  </div>
+  <nav id="mainNav">
+    <button class="nav-btn active" onclick="switchTab('jobs')">📋 Kunlik Ishlar</button>
+    <button class="nav-btn" onclick="switchTab('workers')">👷 Gildiya Ishchilari</button>
+    <button class="nav-btn" onclick="switchTab('chats')">💬 Chatlar</button>
+    <button class="nav-btn" onclick="switchTab('profile')">👤 Mening Profilim</button>
+    <button class="nav-btn admin-tab" id="adminNavBtn" style="display:none;" onclick="switchTab('admin')">🛡️ Admin Nazorati</button>
+  </nav>
+  <div class="user-bar" id="userBar"></div>
+</header>
+
+<main>
+  <!-- 1. KUNLIK ISHLAR BO'LIMI -->
+  <section id="tab-jobs" class="section active">
+    <div class="flex-between" style="margin-bottom: 16px;">
+      <div>
+        <h2>Kunlik Ishlar Taxtasi</h2>
+        <p class="muted">Shahar va tumaningizdagi tezkor kunlik ishlarni toping yoki ish joylang</p>
+      </div>
+      <button class="btn btn-gold" onclick="toggleJobForm()">➕ Yangi Ish Joylash</button>
+    </div>
+
+    <!-- Ish qo'shish formasi -->
+    <div id="newJobCard" class="card" style="display: none; border-color: var(--gold);">
+      <h3 style="margin-bottom: 10px;">Yangi kunlik ish e'loni</h3>
+      <div class="filter-bar">
+        <div>
+          <label>Ish sarlavhasi</label>
+          <input type="text" id="jobTitle" placeholder="Masalan: Kafel terish uchun usta kerak" />
+        </div>
+        <div>
+          <label>Kunlik to'lov (so'm)</label>
+          <input type="text" id="jobPrice" placeholder="Masalan: 350 000 so'm / kun" />
+        </div>
+        <div>
+          <label>Gildiya yo'nalishi</label>
+          <select id="jobGuild">
+            <option value="Qurilish va Ta'mirlash">🧱 Qurilish va Ta'mirlash</option>
+            <option value="Yuk tashish va Kuryer">🚚 Yuk tashish va Kuryer</option>
+            <option value="IT va Dizayn">💻 IT va Dizayn</option>
+            <option value="Uy yumushlari va Tozalash">🧹 Uy yumushlari va Tozalash</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div>
+          <label>Shahar / Viloyat</label>
+          <select id="jobCity" onchange="updateDistrictSelect('jobCity', 'jobDistrict')"></select>
+        </div>
+        <div>
+          <label>Tuman</label>
+          <select id="jobDistrict"></select>
+        </div>
+      </div>
+      <label>Batafsil ma'lumot</label>
+      <textarea id="jobDesc" rows="2" placeholder="Ish vaqti, shartlari va talablar..."></textarea>
+      <div class="flex" style="margin-top: 12px;">
+        <button class="btn btn-green" onclick="createJob()">E'lonni Joylash</button>
+        <button class="btn btn-outline" onclick="toggleJobForm()">Bekor qilish</button>
+      </div>
+    </div>
+
+    <!-- Filtr -->
+    <div class="card">
+      <div class="filter-bar" style="margin-bottom: 0;">
+        <div>
+          <label>Shahar bo'yicha qidirish</label>
+          <select id="filterJobCity" onchange="updateDistrictSelect('filterJobCity', 'filterJobDistrict', true); renderJobs();"></select>
+        </div>
+        <div>
+          <label>Tuman bo'yicha qidirish</label>
+          <select id="filterJobDistrict" onchange="renderJobs()"></select>
+        </div>
+        <div>
+          <label>Gildiya</label>
+          <select id="filterJobGuild" onchange="renderJobs()">
+            <option value="">Barcha gildiyalar</option>
+            <option value="Qurilish va Ta'mirlash">Qurilish va Ta'mirlash</option>
+            <option value="Yuk tashish va Kuryer">Yuk tashish va Kuryer</option>
+            <option value="IT va Dizayn">IT va Dizayn</option>
+            <option value="Uy yumushlari va Tozalash">Uy yumushlari va Tozalash</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="jobsList" class="grid"></div>
+  </section>
+
+  <!-- 2. ISHCHILAR BO'LIMI -->
+  <section id="tab-workers" class="section">
+    <div style="margin-bottom: 16px;">
+      <h2>Gildiya A'zolari va Ishchilar</h2>
+      <p class="muted">Shahar va tuman bo'yicha mutaxassislarni toping va to'g'ridan-to'g'ri maxfiy chatda bog'laning</p>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar" style="margin-bottom: 0;">
+        <div>
+          <label>Ism yoki kasb bo'yicha qidirish</label>
+          <input type="text" id="searchWorkerText" placeholder="Ism yoki ko'nikma..." oninput="renderWorkers()" />
+        </div>
+        <div>
+          <label>Shahar</label>
+          <select id="filterWorkerCity" onchange="updateDistrictSelect('filterWorkerCity', 'filterWorkerDistrict', true); renderWorkers();"></select>
+        </div>
+        <div>
+          <label>Tuman</label>
+          <select id="filterWorkerDistrict" onchange="renderWorkers()"></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="workersList" class="grid"></div>
+  </section>
+
+  <!-- 3. CHATLAR BO'LIMI -->
+  <section id="tab-chats" class="section">
+    <div class="chat-layout">
+      <div class="chat-sidebar">
+        <div class="chat-group-title">🌐 Ommaviy Chat</div>
+        <button class="chat-room-btn active" id="room-btn-public" onclick="selectChat('public', 'Umumiy Ommaviy Chat')">
+          <span># Umumiy Chat</span>
+        </button>
+
+        <div class="chat-group-title">⚔️ Gildiya Chatlari</div>
+        <div id="guildRoomsList"></div>
+
+        <div class="chat-group-title">🔒 Maxfiy Chatlar (1 ga 1)</div>
+        <div id="privateRoomsList"></div>
+      </div>
+
+      <div class="chat-main">
+        <div class="chat-header">
+          <span id="currentChatTitle"># Umumiy Ommaviy Chat</span>
+          <span class="muted" id="chatPrivacyBadge" style="font-size: 0.78rem;">Ommaviy</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-box">
+          <input type="text" id="chatInput" placeholder="Xabar yozing..." onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="btn btn-gold" onclick="sendMessage()">Yuborish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SHAXSIY PROFIL -->
+  <section id="tab-profile" class="section">
+    <div class="card" style="max-width: 720px; margin: 0 auto;">
+      <h2 style="margin-bottom: 16px;">Mening Shaxsiy Profilim</h2>
+      <div class="flex" style="margin-bottom: 18px; flex-wrap: wrap;">
+        <img id="profAvatarPreview" class="avatar avatar-lg" src="" alt="Profil rasmi" />
+        <div>
+          <label style="margin-top: 0;">Profil rasmini yuklash</label>
+          <input type="file" id="profAvatarInput" accept="image/*" onchange="handleAvatarUpload(event)" />
+          <p class="muted" style="font-size: 0.75rem; margin-top: 4px;">JPG yoki PNG rasm yuklang (avtomatik moslashtiriladi)</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div>
+          <label>To'liq ism</label>
+          <input type="text" id="profName" />
+        </div>
+        <div>
+          <label>Mutaxassislik / Kasb</label>
+          <input type="text" id="profSkill" placeholder="Masalan: Elektrik, Santexnik" />
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div>
+          <label>Gildiyangiz</label>
+          <select id="profGuild">
+            <option value="Qurilish va Ta'mirlash">🧱 Qurilish va Ta'mirlash</option>
+            <option value="Yuk tashish va Kuryer">🚚 Yuk tashish va Kuryer</option>
+            <option value="IT va Dizayn">💻 IT va Dizayn</option>
+            <option value="Uy yumushlari va Tozalash">🧹 Uy yumushlari va Tozalash</option>
+          </select>
+        </div>
+        <div>
+          <label>Bog'lanish usuli (Tel / Telegram)</label>
+          <input type="text" id="profContact" />
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div>
+          <label>Shahar / Viloyat</label>
+          <select id="profCity" onchange="updateDistrictSelect('profCity', 'profDistrict')"></select>
+        </div>
+        <div>
+          <label>Tuman</label>
+          <select id="profDistrict"></select>
+        </div>
+      </div>
+
+      <label>O'zingiz haqingizda ma'lumot va tajriba</label>
+      <textarea id="profBio" rows="3"></textarea>
+
+      <button class="btn btn-gold" style="margin-top: 16px;" onclick="saveProfile()">💾 Ma'lumotlarni Saqlash</button>
+    </div>
+  </section>
+
+  <!-- 5. ADMIN VA SAYT EGASI NAZORAT PANELI -->
+  <section id="tab-admin" class="section">
+    <div class="card" style="border-color: var(--red);">
+      <div class="flex-between">
+        <div>
+          <h2 style="color: #fca5a5;">🛡️ Sayt Boshqaruvi va To'liq Kuzatuv</h2>
+          <p class="muted">Adminlar barcha foydalanuvchilarni va maxfiy yozishmalarni nazorat qiladi. Admin tayinlash faqat Sayt Egasi tomonidan amalga oshiriladi.</p>
+        </div>
+        <span id="adminRoleDisplay" class="badge badge-admin"></span>
+      </div>
+    </div>
+
+    <!-- Foydalanuvchilarni boshqarish -->
+    <div class="card">
+      <h3>👥 A'zolarni Boshqarish (Ban / Admin tayinlash)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Foydalanuvchi</th>
+              <th>Gildiya / Hudud</th>
+              <th>Maqomi (Rol)</th>
+              <th>Holati</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Yozishmalarni kuzatish -->
+    <div class="card">
+      <div class="flex-between" style="margin-bottom: 10px;">
+        <h3>👁️ Barcha Yozishmalar Kuzatuvi (Ommaviy, Gildiya va Maxfiy chatlar)</h3>
+        <input type="text" id="adminMsgSearch" placeholder="Xabar yoki foydalanuvchi bo'yicha qidirish..." style="max-width: 300px;" oninput="renderAdminMessages()" />
+      </div>
+      <div class="table-wrap" style="max-height: 400px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Vaqt</th>
+              <th>Chat Turi / Xona</th>
+              <th>Kimdan</th>
+              <th>Xabar matni</th>
+            </tr>
+          </thead>
+          <tbody id="adminMessagesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// O'zbekiston shahar va tumanlari bazasi
+const LOCATIONS = {
+  "Toshkent shahri": ["Chilonzor", "Yunusobod", "Mirzo Ulug'bek", "Shayxontohur", "Sergeli", "Yashnobod", "Olmazor"],
+  "Toshkent viloyati": ["Chirchiq", "Olmaliq", "Angren", "Zangiota", "Qibray", "Yangiyo'l"],
+  "Samarqand": ["Samarqand shahri", "Urgut", "Kattaqo'rg'on", "Pastdarg'om", "Narpay"],
+  "Andijon": ["Andijon shahri", "Asaka", "Shahrixon", "Xo'jaobod", "Qo'rg'ontepa"],
+  "Farg'ona": ["Farg'ona shahri", "Marg'ilon", "Qo'qon", "Quva", "Rishton"],
+  "Namangan": ["Namangan shahri", "Chust", "Pop", "Chortoq"],
+  "Buxoro": ["Buxoro shahri", "G'ijduvon", "Kogon", "Vobkent"]
+};
+
+const GUILDS = [
+  "Qurilish va Ta'mirlash",
+  "Yuk tashish va Kuryer",
+  "IT va Dizayn",
+  "Uy yumushlari va Tozalash"
+];
+
+const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23f59e0b'/%3E%3Cpath d='M20 88 C20 65, 80 65, 80 88' fill='%23f59e0b'/%3E%3C/svg%3E";
+
+// Boshlang'ich demo ma'lumotlar
+function initDB() {
+  if (!localStorage.getItem('g_users')) {
+    const defaultUsers = [
+      {
+        id: 'u1', username: 'egasi', password: '123', name: 'Sayt Egasi (Boss)',
+        role: 'owner', banned: false, guild: 'IT va Dizayn',
+        city: 'Toshkent shahri', district: 'Yunusobod',
+        skill: 'Platforma asoschisi', contact: '@sayt_egasi',
+        bio: 'Sayt egasi. Adminlarni tayinlaydi va gildiyalarni boshqaradi.', avatar: DEFAULT_AVATAR
+      },
+      {
+        id: 'u2', username: 'admin_bek', password: '123', name: 'Bekzod (Bosh Admin)',
+        role: 'admin', banned: false, guild: "Qurilish va Ta'mirlash",
+        city: 'Toshkent shahri', district: 'Chilonzor',
+        skill: 'Moderator / Nazoratchi', contact: '+998 90 111 22 33',
+        bio: 'Sayt tartibini va yozishmalarni nazorat qilaman.', avatar: DEFAULT_AVATAR
+      },
+      {
+        id: 'u3', username: 'ali_usta', password: '123', name: 'Ali Valiyev',
+        role: 'user', banned: false, guild: "Qurilish va Ta'mirlash",
+        city: 'Toshkent shahri', district: 'Chilonzor',
+        skill: 'Kafelchi, Suvoqchi, Elektrik', contact: '+998 93 555 44 33 | @ali_usta',
+        bio: '10 yillik tajribaga ega quruvchi usta. Kunlik va shartnoma asosida ishlayman.', avatar: DEFAULT_AVATAR
+      },
+      {
+        id: 'u4', username: 'dilnoza_it', password: '123', name: 'Dilnoza Rahimova',
+        role: 'user', banned: false, guild: 'IT va Dizayn',
+        city: 'Samarqand', district: 'Samarqand shahri',
+        skill: 'Grafik dizayner / Ish beruvchi', contact: '@dilnoza_design',
+        bio: 'Doimiy kunlik loyihalar uchun yordamchilar qidiraman.', avatar: DEFAULT_AVATAR
+      }
+    ];
+    localStorage.setItem('g_users', JSON.stringify(defaultUsers));
+  }
+
+  if (!localStorage.getItem('g_jobs')) {
+    const defaultJobs = [
+      {
+        id: 'j1', title: '1 kunlik yuk tushirishga 2 kishi kerak',
+        price: '250 000 so\'m / kun', guild: 'Yuk tashish va Kuryer',
+        city: 'Toshkent shahri', district: 'Chilonzor',
+        desc: 'Ertalab soat 09:00 dan 18:00 gacha. Tushlik ishxona hisobidan.',
+        authorId: 'u4', authorName: 'Dilnoza Rahimova', takenBy: null,
+        createdAt: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+      },
+      {
+        id: 'j2', title: 'Xonadon elektr simlarini tekshirish',
+        price: '300 000 so\'m', guild: "Qurilish va Ta'mirlash",
+        city: 'Samarqand', district: 'Samarqand shahri',
+        desc: 'Rozetka va avtomatlarni almashtirish kerak. Asboblar o\'zingizdan.',
+        authorId: 'u4', authorName: 'Dilnoza Rahimova', takenBy: null,
+        createdAt: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+      }
+    ];
+    localStorage.setItem('g_jobs', JSON.stringify(defaultJobs));
+  }
+
+  if (!localStorage.getItem('g_messages')) {
+    const defaultMsgs = [
+      { id: 'm1', roomId: 'public', roomType: 'Ommaviy', senderId: 'u1', senderName: 'Sayt Egasi (Boss)', text: 'Kunlik Ishlar Gildiyasiga xush kelibsiz! Qoidalarga rioya qiling.', time: '10:00' },
+      { id: 'm2', roomId: "guild_Qurilish va Ta'mirlash", roomType: 'Gildiya', senderId: 'u3', senderName: 'Ali Valiyev', text: 'Chilonzorda bugun bo\'sh ustalar bormi?', time: '10:15' },
+      { id: 'm3', roomId: 'priv_u3_u4', roomType: 'Maxfiy (u3 ↔ u4)', senderId: 'u4', senderName: 'Dilnoza Rahimova', text: 'Assalomu alaykum Ali aka, ertaga ish bor edi.', time: '10:30' }
+    ];
+    localStorage.setItem('g_messages', JSON.stringify(defaultMsgs));
+  }
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem('g_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('g_users', JSON.stringify(u)); }
+function getJobs() { return JSON.parse(localStorage.getItem('g_jobs') || '[]'); }
+function saveJobs(j) { localStorage.setItem('g_jobs', JSON.stringify(j)); }
+function getMessages() { return JSON.parse(localStorage.getItem('g_messages') || '[]'); }
+function saveMessages(m) { localStorage.setItem('g_messages', JSON.stringify(m)); }
+
+function getCurrentUser() {
+  const uid = localStorage.getItem('g_current_uid');
+  if (!uid) return null;
+  return getUsers().find(u => u.id === uid) || null;
+}
+
+let activeChatRoomId = 'public';
+let activeChatTitle = '# Umumiy Ommaviy Chat';
+let activeChatType = 'Ommaviy';
+
+// XSS himoyasi
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// Shahar / Tuman dropdownlarini to'ldirish
+function populateCities(selectId, includeAll = false) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = includeAll ? '<option value="">Barcha shaharlar</option>' : '';
+  Object.keys(LOCATIONS).forEach(city => {
+    sel.innerHTML += `<option value="${city}">${city}</option>`;
+  });
+}
+
+function updateDistrictSelect(citySelId, distSelId, includeAll = false) {
+  const city = document.getElementById(citySelId).value;
+  const distSel = document.getElementById(distSelId);
+  if (!distSel) return;
+  distSel.innerHTML = includeAll ? '<option value="">Barcha tumanlar</option>' : '';
+  if (city && LOCATIONS[city]) {
+    LOCATIONS[city].forEach(d => {
+      distSel.innerHTML += `<option value="${d}">${d}</option>`;
+    });
+  }
+}
+
+// Autentifikatsiya
+function toggleAuthMode(isReg) {
+  document.getElementById('loginForm').style.display = isReg ? 'none' : 'block';
+  document.getElementById('registerForm').style.display = isReg ? 'block' : 'none';
+}
+
+function quickLogin(username) {
+  const user = getUsers().find(u => u.username === username);
+  if (!user) return;
+  if (user.banned) return alert("Bu hisob saytdan chiqarib yuborilgan (bloklangan)!");
+  localStorage.setItem('g_current_uid', user.id);
+  bootApp();
+}
+
+function login() {
+  const uname = document.getElementById('loginUsername').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const user = getUsers().find(u => u.username === uname && u.password === pass);
+  if (!user) return alert("Login yoki parol noto'g'ri!");
+  if (user.banned) return alert("Siz admin tomonidan saytdan chiqarib yuborilgansiz!");
+  localStorage.setItem('g_current_uid', user.id);
+  bootApp();
+}
+
+function register() {
+  const name = document.getElementById('regName').value.trim();
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const guild = document.getElementById('regGuild').value;
+  const city = document.getElementById('regCity').value;
+  const district = document.getElementById('regDistrict').value;
+  const contact = document.getElementById('regContact').value.trim();
+
+  if (!name || !username || password.length < 4) return alert("Ism, login va kamida 4 belgili parol kiriting!");
+  const users = getUsers();
+  if (users.some(u => u.username === username)) return alert("Bu login band! Boshqasini tanlang.");
+
+  const newUser = {
+    id: 'u' + Date.now(), username, password, name,
+    role: 'user', banned: false, guild, city, district,
+    skill: 'Yangi gildiya a\'zosi', contact: contact || 'Ko\'rsatilmagan',
+    bio: '', avatar: DEFAULT_AVATAR
+  };
+  users.push(newUser);
+  saveUsers(users);
+  localStorage.setItem('g_current_uid', newUser.id);
+  bootApp();
+}
+
+function logout() {
+  localStorage.removeItem('g_current_uid');
+  location.reload();
+}
+
+// Ilovani ishga tushirish
+function bootApp() {
+  const user = getCurrentUser();
+  const authScreen = document.getElementById('authScreen');
+  if (!user || user.banned) {
+    if (user && user.banned) {
+      alert("Sizning hisobingiz saytdan chiqarib yuborilgan!");
+      localStorage.removeItem('g_current_uid');
+    }
+    authScreen.classList.add('active');
+    return;
+  }
+  authScreen.classList.remove('active');
+
+  // Header user bar
+  const roleBadge = user.role === 'owner' ? '<span class="badge badge-owner">👑 Sayt Egasi</span>' :
+                    user.role === 'admin' ? '<span class="badge badge-admin">🛡️ Admin</span>' :
+                    '<span class="badge badge-user">Gildiya a\'zosi</span>';
+  document.getElementById('userBar').innerHTML = `
+    <img src="${user.avatar}" class="avatar" style="width:34px;height:34px;" />
+    <div>
+      <div style="font-size:0.88rem;font-weight:700;">${esc(user.name)}</div>
+      ${roleBadge}
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Chiqish</button>
+  `;
+
+  // Admin tugmasini ko'rsatish
+  const isStaff = user.role === 'owner' || user.role === 'admin';
+  document.getElementById('adminNavBtn').style.display = isStaff ? 'inline-block' : 'none';
+
+  renderJobs();
+  renderWorkers();
+  renderChatSidebar();
+  renderMessages();
+  loadProfileForm();
+  if (isStaff) renderAdminPanel();
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b => {
+    if (b.getAttribute('onclick').includes(`'${tabName}'`)) b.classList.add('active');
+  });
+
+  if (tabName === 'jobs') renderJobs();
+  if (tabName === 'workers') renderWorkers();
+  if (tabName === 'chats') { renderChatSidebar(); renderMessages(); }
+  if (tabName === 'profile') loadProfileForm();
+  if (tabName === 'admin') renderAdminPanel();
+}
+
+// 1. KUNLIK ISHLAR
+function toggleJobForm() {
+  const el = document.getElementById('newJobCard');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function createJob() {
+  const user = getCurrentUser();
+  const title = document.getElementById('jobTitle').value.trim();
+  const price = document.getElementById('jobPrice').value.trim();
+  const guild = document.getElementById('jobGuild').value;
+  const city = document.getElementById('jobCity').value;
+  const district = document.getElementById('jobDistrict').value;
+  const desc = document.getElementById('jobDesc').value.trim();
+
+  if (!title || !price) return alert("Ish sarlavhasi va to'lovini kiriting!");
+
+  const jobs = getJobs();
+  jobs.unshift({
+    id: 'j' + Date.now(), title, price, guild, city, district, desc,
+    authorId: user.id, authorName: user.name, takenBy: null,
+    createdAt: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+  saveJobs(jobs);
+  document.getElementById('jobTitle').value = '';
+  document.getElementById('jobPrice').value = '';
+  document.getElementById('jobDesc').value = '';
+  toggleJobForm();
+  renderJobs();
+}
+
+function takeJob(jobId) {
+  const user = getCurrentUser();
+  const jobs = getJobs();
+  const job = jobs.find(j => j.id === jobId);
+  if (!job) return;
+  if (job.authorId === user.id) return alert("Bu sizning o'z e'loningiz!");
+  job.takenBy = user.name;
+  saveJobs(jobs);
+  renderJobs();
+  alert(`Tabriklaymiz! Siz "${job.title}" ishini oldingiz. Endi ish beruvchi bilan maxfiy chatda bog'lanishingiz mumkin.`);
+}
+
+function deleteJob(jobId) {
+  if (!confirm("E'lonni o'chirmoqchimisiz?")) return;
+  const jobs = getJobs().filter(j => j.id !== jobId);
+  saveJobs(jobs);
+  renderJobs();
+}
+
+function renderJobs() {
+  const user = getCurrentUser();
+  const city = document.getElementById('filterJobCity').value;
+  const dist = document.getElementById('filterJobDistrict').value;
+  const guild = document.getElementById('filterJobGuild').value;
+
+  const jobs = getJobs().filter(j => {
+    if (city && j.city !== city) return false;
+    if (dist && j.district !== dist) return false;
+    if (guild && j.guild !== guild) return false;
+    return true;
+  });
+
+  const container = document.getElementById('jobsList');
+  if (!jobs.length) {
+    container.innerHTML = '<div class="card muted">Hozircha bu hudud bo\'yicha ishlar topilmadi.</div>';
+    return;
+  }
+
+  container.innerHTML = jobs.map(j => {
+    const canDel = user && (user.id === j.authorId || user.role === 'admin' || user.role === 'owner');
+    return `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="flex-between" style="margin-bottom:8px;">
+            <span class="badge badge-guild">${esc(j.guild)}</span>
+            <span class="muted" style="font-size:0.78rem;">🕒 ${esc(j.createdAt)}</span>
+          </div>
+          <h3 style="margin-bottom:6px;">${esc(j.title)}</h3>
+          <div class="price-tag" style="margin-bottom:8px;">${esc(j.price)}</div>
+          <p class="muted" style="margin-bottom:10px;">📍 ${esc(j.city)}, ${esc(j.district)}</p>
+          <p style="font-size:0.9rem;margin-bottom:12px;">${esc(j.desc)}</p>
+        </div>
+        <div>
+          <div class="muted" style="font-size:0.8rem;margin-bottom:10px;border-top:1px solid var(--border);padding-top:8px;">
+            Ish beruvchi: <strong>${esc(j.authorName)}</strong>
+            ${j.takenBy ? `<br><span style="color:var(--green);">✅ Ishni oldi: ${esc(j.takenBy)}</span>` : ''}
+          </div>
+          <div class="flex" style="flex-wrap:wrap;">
+            ${!j.takenBy && user.id !== j.authorId ? `<button class="btn btn-green btn-sm" onclick="takeJob('${j.id}')">🤝 Ishni Olish</button>` : ''}
+            ${user.id !== j.authorId ? `<button class="btn btn-blue btn-sm" onclick="openPrivateChat('${j.authorId}')">🔒 Maxfiy Chat</button>` : ''}
+            ${canDel ? `<button class="btn btn-red btn-sm" onclick="deleteJob('${j.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// 2. ISHCHILAR
+function renderWorkers() {
+  const me = getCurrentUser();
+  const q = document.getElementById('searchWorkerText').value.toLowerCase();
+  const city = document.getElementById('filterWorkerCity').value;
+  const dist = document.getElementById('filterWorkerDistrict').value;
+
+  const workers = getUsers().filter(u => {
+    if (u.banned) return false;
+    if (city && u.city !== city) return false;
+    if (dist && u.district !== dist) return false;
+    if (q && !(u.name.toLowerCase().includes(q) || u.skill.toLowerCase().includes(q) || u.guild.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const container = document.getElementById('workersList');
+  if (!workers.length) {
+    container.innerHTML = '<div class="card muted">Bu hududda ishchilar topilmadi.</div>';
+    return;
+  }
+
+  container.innerHTML = workers.map(w => `
+    <div class="card">
+      <div class="flex" style="margin-bottom:12px;">
+        <img src="${w.avatar}" class="avatar" />
+        <div>
+          <h3>${esc(w.name)}</h3>
+          <span class="badge badge-guild">${esc(w.guild)}</span>
+        </div>
+      </div>
+      <p style="font-size:0.9rem;margin-bottom:6px;">🛠️ <strong>Mutaxassislik:</strong> ${esc(w.skill)}</p>
+      <p class="muted" style="margin-bottom:6px;">📍 ${esc(w.city)}, ${esc(w.district)}</p>
+      <p class="muted" style="margin-bottom:6px;">📞 <strong>Aloqa:</strong> ${esc(w.contact)}</p>
+      ${w.bio ? `<p style="font-size:0.85rem;color:#cbd5e1;margin-bottom:12px;">"${esc(w.bio)}"</p>` : ''}
+      ${me && w.id !== me.id ? `
+        <button class="btn btn-gold btn-sm" onclick="openPrivateChat('${w.id}')">🔒 Maxfiy Chatda Yozish</button>
+      ` : '<span class="muted" style="font-size:0.8rem;">(Bu sizning profilingiz)</span>'}
+    </div>
+  `).join('');
+}
+
+// 3. CHATLAR TIZIMI
+function getPrivateRoomId(id1, id2) {
+  return 'priv_' + [id1, id2].sort().join('_');
+}
+
+function openPrivateChat(targetUserId) {
+  const me = getCurrentUser();
+  const target = getUsers().find(u => u.id === targetUserId);
+  if (!target || target.id === me.id) return;
+  const roomId = getPrivateRoomId(me.id, target.id);
+  switchTab('chats');
+  selectChat(roomId, `🔒 ${target.name} bilan maxfiy chat`, `Maxfiy (${me.username} ↔ ${target.username})`);
+}
+
+function renderChatSidebar() {
+  const me = getCurrentUser();
+  if (!me) return;
+
+  // Gildiya xonalari
+  document.getElementById('guildRoomsList').innerHTML = GUILDS.map(g => {
+    const rid = 'guild_' + g;
+    const isActive = activeChatRoomId === rid ? 'active' : '';
+    return `
+      <button class="chat-room-btn ${isActive}" onclick="selectChat('${rid.replace(/'/g, "\\'")}', '⚔️ ${g.replace(/'/g, "\\'")} Gildiyasi', 'Gildiya')">
+        <span>⚔️ ${esc(g)}</span>
+      </button>
+    `;
+  }).join('');
+
+  // Maxfiy chatlar (barcha faol foydalanuvchilar bilan)
+  const others = getUsers().filter(u => u.id !== me.id && !u.banned);
+  document.getElementById('privateRoomsList').innerHTML = others.map(u => {
+    const rid = getPrivateRoomId(me.id, u.id);
+    const isActive = activeChatRoomId === rid ? 'active' : '';
+    return `
+      <button class="chat-room-btn ${isActive}" onclick="selectChat('${rid}', '🔒 ${esc(u.name)}', 'Maxfiy (${esc(me.username)} ↔ ${esc(u.username)})')">
+        <div class="flex" style="gap:8px;">
+          <img src="${u.avatar}" class="avatar" style="width:26px;height:26px;" />
+          <span style="font-size:0.88rem;">${esc(u.name)}</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+function selectChat(roomId, title, roomType = 'Ommaviy') {
+  activeChatRoomId = roomId;
+  activeChatTitle = title;
+  activeChatType = roomType;
+
+  document.getElementById('currentChatTitle').textContent = title;
+  document.getElementById('chatPrivacyBadge').textContent = roomId.startsWith('priv_') ? '🔒 Faqat 2 kishi o\'rtasida (+Admin nazorati)' : roomType;
+  document.getElementById('room-btn-public').classList.toggle('active', roomId === 'public');
+  renderChatSidebar();
+  renderMessages();
+}
+
+function renderMessages() {
+  const me = getCurrentUser();
+  if (!me) return;
+  const msgs = getMessages().filter(m => m.roomId === activeChatRoomId);
+  const box = document.getElementById('chatMessages');
+
+  if (!msgs.length) {
+    box.innerHTML = '<p class="muted" style="text-align:center;margin-top:40px;">Hozircha xabarlar yo\'q. Birinchi bo\'lib yozing!</p>';
+    return;
+  }
+
+  box.innerHTML = msgs.map(m => {
+    const isMine = m.senderId === me.id;
+    return `
+      <div class="msg ${isMine ? 'mine' : ''}">
+        <div class="msg-meta">
+          <strong style="color:var(--gold);">${esc(m.senderName)}</strong>
+          <span>${esc(m.time)}</span>
+        </div>
+        <div>${esc(m.text)}</div>
+      </div>
+    `;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage() {
+  const me = getCurrentUser();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const msgs = getMessages();
+  msgs.push({
+    id: 'm' + Date.now(),
+    roomId: activeChatRoomId,
+    roomType: activeChatType,
+    senderId: me.id,
+    senderName: me.name,
+    text,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+  saveMessages(msgs);
+  input.value = '';
+  renderMessages();
+}
+
+// 4. PROFIL VA RASM YUKLASH
+function loadProfileForm() {
+  const u = getCurrentUser();
+  if (!u) return;
+  document.getElementById('profAvatarPreview').src = u.avatar || DEFAULT_AVATAR;
+  document.getElementById('profName').value = u.name;
+  document.getElementById('profSkill').value = u.skill;
+  document.getElementById('profGuild').value = u.guild;
+  document.getElementById('profContact').value = u.contact;
+  document.getElementById('profCity').value = u.city;
+  updateDistrictSelect('profCity', 'profDistrict');
+  document.getElementById('profDistrict').value = u.district;
+  document.getElementById('profBio').value = u.bio || '';
+}
+
+function handleAvatarUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Rasmni 150x150 pikselga kichraytirib saqlash (localStorage to'lib qolmasligi uchun)
+      const canvas = document.createElement('canvas');
+      canvas.width = 150; canvas.height = 150;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 150, 150);
+      const compressed = canvas.toDataURL('image/jpeg', 0.8);
+      document.getElementById('profAvatarPreview').src = compressed;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+  const me = getCurrentUser();
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === me.id);
+  if (idx === -1) return;
+
+  users[idx].name = document.getElementById('profName').value.trim() || users[idx].name;
+  users[idx].skill = document.getElementById('profSkill').value.trim();
+  users[idx].guild = document.getElementById('profGuild').value;
+  users[idx].contact = document.getElementById('profContact').value.trim();
+  users[idx].city = document.getElementById('profCity').value;
+  users[idx].district = document.getElementById('profDistrict').value;
+  users[idx].bio = document.getElementById('profBio').value.trim();
+  users[idx].avatar = document.getElementById('profAvatarPreview').src;
+
+  saveUsers(users);
+  alert("Profil ma'lumotlari muvaffaqiyatli saqlandi!");
+  bootApp();
+}
+
+// 5. ADMIN VA SAYT EGASI NAZORATI
+function renderAdminPanel() {
+  const me = getCurrentUser();
+  if (!me || (me.role !== 'owner' && me.role !== 'admin')) return;
+
+  document.getElementById('adminRoleDisplay').textContent = me.role === 'owner' ? '👑 Sayt Egasi (To\'liq huquq)' : '🛡️ Tayinlangan Admin';
+
+  const users = getUsers();
+  document.getElementById('adminUsersTable').innerHTML = users.map(u => {
+    const isOwner = u.role === 'owner';
+    const roleLabel = isOwner ? '<span class="badge badge-owner">Sayt Egasi</span>' :
+                      u.role === 'admin' ? '<span class="badge badge-admin">Admin</span>' :
+                      '<span class="badge badge-user">A\'zo</span>';
+    const statusLabel = u.banned ? '<span style="color:var(--red);font-weight:700;">🚫 Chiqarilgan</span>' : '<span style="color:var(--green);">🟢 Faol</span>';
+
+    let actions = '';
+    if (!isOwner && u.id !== me.id) {
+      // Ban / Unban (Admin ham, Sayt egasi ham qila oladi)
+      if (!(me.role === 'admin' && u.role === 'admin')) {
+        actions += `<button class="btn ${u.banned ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleBan('${u.id}')">
+          ${u.banned ? 'Qaytarish' : 'Saytdan chiqarish'}
+        </button> `;
+      }
+      // Admin tayinlash / olish (FAQAT Sayt Egasi qila oladi!)
+      if (me.role === 'owner') {
+        actions += `<button class="btn btn-outline btn-sm" onclick="toggleAdminRole('${u.id}')">
+          ${u.role === 'admin' ? 'Admindan olish' : 'Admin tayinlash'}
+        </button>`;
+      }
+    } else if (isOwner) {
+      actions = '<span class="muted">Sayt egasini o\'zgartirib bo\'lmaydi</span>';
+    }
+
+    return `
+      <tr>
+        <td>
+          <div class="flex">
+            <img src="${u.avatar}" class="avatar" style="width:32px;height:32px;" />
+            <div><strong>${esc(u.name)}</strong><br><span class="muted">@${esc(u.username)}</span></div>
+          </div>
+        </td>
+        <td>${esc(u.guild)}<br><span class="muted">${esc(u.city)}, ${esc(u.district)}</span></td>
+        <td>${roleLabel}</td>
+        <td>${statusLabel}</td>
+        <td>${actions}</td>
+      </tr>
+    `;
+  }).join('');
+
+  renderAdminMessages();
+}
+
+function toggleBan(targetId) {
+  const users = getUsers();
+  const u = users.find(x => x.id === targetId);
+  if (!u || u.role === 'owner') return;
+  u.banned = !u.banned;
+  saveUsers(users);
+  renderAdminPanel();
+  renderWorkers();
+}
+
+function toggleAdminRole(targetId) {
+  const me = getCurrentUser();
+  if (me.role !== 'owner') return alert("Adminni faqat Sayt Egasi tayinlashi mumkin!");
+  const users = getUsers();
+  const u = users.find(x => x.id === targetId);
+  if (!u || u.role === 'owner') return;
+  u.role = u.role === 'admin' ? 'user' : 'admin';
+  saveUsers(users);
+  renderAdminPanel();
+}
+
+function renderAdminMessages() {
+  const q = document.getElementById('adminMsgSearch').value.toLowerCase();
+  const msgs = [...getMessages()].reverse().filter(m => {
+    if (!q) return true;
+    return m.text.toLowerCase().includes(q) || m.senderName.toLowerCase().includes(q) || m.roomType.toLowerCase().includes(q);
+  });
+
+  document.getElementById('adminMessagesTable').innerHTML = msgs.map(m => `
+    <tr>
+      <td class="muted">${esc(m.time)}</td>
+      <td><span class="badge ${m.roomId.startsWith('priv_') ? 'badge-admin' : 'badge-guild'}">${esc(m.roomType)}</span></td>
+      <td><strong>${esc(m.senderName)}</strong></td>
+      <td>${esc(m.text)}</td>
+    </tr>
+  `).join('');
+}
+
+// Boshlang'ich sozlamalar
+window.onload = function() {
+  initDB();
+  populateCities('regCity'); updateDistrictSelect('regCity', 'regDistrict');
+  populateCities('jobCity'); updateDistrictSelect('jobCity', 'jobDistrict');
+  populateCities('profCity'); updateDistrictSelect('profCity', 'profDistrict');
+  populateCities('filterJobCity', true); updateDistrictSelect('filterJobCity', 'filterJobDistrict', true);
+  populateCities('filterWorkerCity', true); updateDistrictSelect('filterWorkerCity', 'filterWorkerDistrict', true);
+
+  if (!getCurrentUser()) {
+    document.getElementById('authScreen').classList.add('active');
+  } else {
+    bootApp();
+  }
+};
+</script>
+</body>
+</html>
